@@ -1,0 +1,142 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyNfwlih02IKU/GgVk0sqOIY"
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "id": "iZ-zEAupQDiF",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "712d03b5-b625-4f83-c1c9-c85fc06aabc7"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Iteration 1 Best Fitness: 6\n",
+            "Iteration 2 Best Fitness: 6\n",
+            "Iteration 3 Best Fitness: 7\n",
+            "Iteration 4 Best Fitness: 7\n",
+            "Iteration 5 Best Fitness: 8\n",
+            "\n",
+            "Best Threshold: 44\n",
+            "Best Fitness: 8\n",
+            "Accuracy: 100.0 %\n",
+            "\n",
+            "Customer Classification:\n",
+            "10 - Low Spending\n",
+            "20 - Low Spending\n",
+            "30 - Low Spending\n",
+            "40 - Low Spending\n",
+            "50 - High Spending\n",
+            "60 - High Spending\n",
+            "70 - High Spending\n",
+            "80 - High Spending\n"
+          ]
+        }
+      ],
+      "source": [
+        "\n",
+        "import random\n",
+        "\n",
+        "random.seed(13)\n",
+        "\n",
+        "spending = [10, 20, 30, 40, 50, 60, 70, 80]\n",
+        "labels = [0, 0, 0, 0, 1, 1, 1, 1]\n",
+        "\n",
+        "POP_SIZE = 10\n",
+        "MAX_ITERATIONS = 30\n",
+        "\n",
+        "w = 0.5\n",
+        "c1 = 1.5\n",
+        "c2 = 1.5\n",
+        "\n",
+        "positions = [random.uniform(0, 100) for _ in range(POP_SIZE)]\n",
+        "velocities = [random.uniform(-10, 10) for _ in range(POP_SIZE)]\n",
+        "\n",
+        "pbest = positions.copy()\n",
+        "\n",
+        "def fitness(position):\n",
+        "    threshold = round(position)\n",
+        "    correct = 0\n",
+        "\n",
+        "    for x, actual in zip(spending, labels):\n",
+        "        predicted = 1 if x >= threshold else 0\n",
+        "\n",
+        "        if predicted == actual:\n",
+        "            correct += 1\n",
+        "\n",
+        "    return correct\n",
+        "\n",
+        "pbest_scores = [fitness(p) for p in positions]\n",
+        "\n",
+        "best_index = pbest_scores.index(max(pbest_scores))\n",
+        "gbest = pbest[best_index]\n",
+        "\n",
+        "for iteration in range(1, MAX_ITERATIONS + 1):\n",
+        "\n",
+        "    for i in range(POP_SIZE):\n",
+        "        score = fitness(positions[i])\n",
+        "\n",
+        "        if score > pbest_scores[i]:\n",
+        "            pbest_scores[i] = score\n",
+        "            pbest[i] = positions[i]\n",
+        "\n",
+        "    best_index = pbest_scores.index(max(pbest_scores))\n",
+        "\n",
+        "    if pbest_scores[best_index] > fitness(gbest):\n",
+        "        gbest = pbest[best_index]\n",
+        "\n",
+        "    print(\"Iteration\", iteration,\n",
+        "          \"Best Fitness:\", fitness(gbest))\n",
+        "\n",
+        "    if fitness(gbest) == len(spending):\n",
+        "        break\n",
+        "\n",
+        "    for i in range(POP_SIZE):\n",
+        "        r1 = random.random()\n",
+        "        r2 = random.random()\n",
+        "\n",
+        "        velocities[i] = (\n",
+        "            w * velocities[i]\n",
+        "            + c1 * r1 * (pbest[i] - positions[i])\n",
+        "            + c2 * r2 * (gbest - positions[i])\n",
+        "        )\n",
+        "\n",
+        "        positions[i] += velocities[i]\n",
+        "        positions[i] = max(0, min(100, positions[i]))\n",
+        "\n",
+        "print(\"\\nBest Threshold:\", round(gbest))\n",
+        "print(\"Best Fitness:\", fitness(gbest))\n",
+        "\n",
+        "accuracy = fitness(gbest) / len(spending) * 100\n",
+        "print(\"Accuracy:\", accuracy, \"%\")\n",
+        "\n",
+        "print(\"\\nCustomer Classification:\")\n",
+        "\n",
+        "for x in spending:\n",
+        "    if x >= round(gbest):\n",
+        "        print(x, \"- High Spending\")\n",
+        "    else:\n",
+        "        print(x, \"- Low Spending\")\n"
+      ]
+    }
+  ]
+}
